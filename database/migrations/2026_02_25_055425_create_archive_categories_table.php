@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('archive_categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');                          // Nama kategori, misal "Surat Masuk", "Laporan"
+            $table->string('slug')->unique();                // URL-friendly, misal "surat-masuk"
+            $table->text('description')->nullable();         // Deskripsi opsional
+            $table->string('color', 7)->default('#3B82F6'); // Warna label (hex), untuk UI
+            $table->foreignId('created_by')                 // Siapa yang membuat kategori
+                  ->constrained('users')
+                  ->cascadeOnDelete();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('archive_categories');
+    }
+};
