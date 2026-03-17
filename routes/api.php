@@ -1,13 +1,13 @@
 <?php
 // File: routes/api.php
-// Tambahkan import controller baru di bagian atas
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ArchiveController;
 use App\Http\Controllers\Api\ArchiveCategoryController;
+use App\Http\Controllers\Api\InstansiController;
 
 // -----------------------------------------------
-// Auth Routes (tidak berubah)
+// Auth Routes
 // -----------------------------------------------
 Route::post('/login',           [AuthController::class, 'login']);
 Route::post('/register',        [AuthController::class, 'register']);
@@ -18,31 +18,37 @@ Route::post('/profile/avatar',  [AuthController::class, 'uploadAvatar']);
 Route::post('/admin/login',     [AuthController::class, 'adminLogin']);
 
 // -----------------------------------------------
+// Instansi Routes
+// GET    /api/instansis              → index   (public, untuk dropdown register)
+// GET    /api/instansis/all          → all     (super admin)
+// POST   /api/instansis              → store   (super admin)
+// POST   /api/instansis/{id}         → update  (super admin)
+// DELETE /api/instansis/{id}         → destroy (super admin)
+// POST   /api/instansis/kirim-surat  → kirim surat ke instansi lain
+// -----------------------------------------------
+Route::get('/instansis',                  [InstansiController::class, 'index']);
+Route::get('/instansis/all',              [InstansiController::class, 'all']);
+Route::post('/instansis',                 [InstansiController::class, 'store']);
+Route::post('/instansis/kirim-surat',     [InstansiController::class, 'kirimSurat']);
+Route::post('/instansis/{id}',            [InstansiController::class, 'update']);
+Route::delete('/instansis/{id}',          [InstansiController::class, 'destroy']);
+
+// -----------------------------------------------
 // Archive Category Routes
-// GET    /api/archive/categories         → index   (admin & user)
-// POST   /api/archive/categories         → store   (admin only)
-// PUT    /api/archive/categories/{id}    → update  (admin only)
-// DELETE /api/archive/categories/{id}    → destroy (admin only)
 // -----------------------------------------------
 Route::prefix('archive')->group(function () {
-    Route::get('/categories',        [ArchiveCategoryController::class, 'index']);
-    Route::post('/categories',       [ArchiveCategoryController::class, 'store']);
-    Route::put('/categories/{id}',   [ArchiveCategoryController::class, 'update']);
-    Route::delete('/categories/{id}',[ArchiveCategoryController::class, 'destroy']);
+    Route::get('/categories',         [ArchiveCategoryController::class, 'index']);
+    Route::post('/categories',        [ArchiveCategoryController::class, 'store']);
+    Route::put('/categories/{id}',    [ArchiveCategoryController::class, 'update']);
+    Route::delete('/categories/{id}', [ArchiveCategoryController::class, 'destroy']);
 });
 
 // -----------------------------------------------
 // Archive Routes
-// GET    /api/archives              → index    (admin & user, dengan filter & search)
-// GET    /api/archives/{id}         → show     (admin & user)
-// POST   /api/archives              → store    (admin & user, upload file)
-// POST   /api/archives/{id}         → update   (admin semua, user milik sendiri)
-// DELETE /api/archives/{id}         → destroy  (admin semua, user milik sendiri)
-// GET    /api/archives/{id}/download → download file
 // -----------------------------------------------
-Route::get('/archives',                [ArchiveController::class, 'index']);
-Route::get('/archives/{id}',           [ArchiveController::class, 'show']);
-Route::post('/archives',               [ArchiveController::class, 'store']);
-Route::post('/archives/{id}',          [ArchiveController::class, 'update']);   // POST dengan _method override
-Route::delete('/archives/{id}',        [ArchiveController::class, 'destroy']);
-Route::get('/archives/{id}/download',  [ArchiveController::class, 'download']);
+Route::get('/archives',                  [ArchiveController::class, 'index']);
+Route::get('/archives/{id}',             [ArchiveController::class, 'show']);
+Route::post('/archives',                 [ArchiveController::class, 'store']);
+Route::post('/archives/{id}',            [ArchiveController::class, 'update']);
+Route::delete('/archives/{id}',          [ArchiveController::class, 'destroy']);
+Route::get('/archives/{id}/download',    [ArchiveController::class, 'download']);
